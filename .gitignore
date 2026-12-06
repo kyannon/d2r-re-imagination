@@ -44,3 +44,6 @@ prof/
 .claude/
 gmon.out
 *.wav
+
+# Lo que baja scripts/build-rg-ds-plus.sh (el compilador y SDL2 para aarch64)
+/deps/

@@ -290,6 +290,20 @@ static void open_pad(int device_index)
     pd->ltrigger = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 16000;
 }
 
+/* Mapeos de controles de un archivo (gamecontrollerdb.txt): para consolas
+   cuyo sistema no trae el de sus botones (BananaOS en la RG DS Plus). Los
+   joysticks que ya estaban y ahora se reconocen se abren acá, porque SDL
+   avisó de ellos antes de tener el mapeo. */
+void input_load_mappings(const char *path)
+{
+    int n = SDL_GameControllerAddMappingsFromFile(path);
+    if (n < 0)
+        return;
+    input_log("%d mapeos de %s", n, path);
+    for (int i = 0; i < SDL_NumJoysticks(); i++)
+        open_pad(i);
+}
+
 static void close_pad(SDL_JoystickID id)
 {
     int i = pad_index(id);

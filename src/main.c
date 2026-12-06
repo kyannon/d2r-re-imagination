@@ -1175,6 +1175,10 @@ int main(int argc, char **argv)
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return 1;
     }
+    /* Los mapeos de controles del paquete (D2_PAD_DB, o gamecontrollerdb.txt
+       al lado del juego, si está): la RG DS Plus con BananaOS no trae el suyo */
+    if (!o.headless)
+        input_load_mappings(getenv("D2_PAD_DB") ? getenv("D2_PAD_DB") : "gamecontrollerdb.txt");
     if (video_init(o.headless, o.fullscreen, o.scale) != 0) {
         SDL_Quit();
         return 1;

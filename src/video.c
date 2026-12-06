@@ -120,7 +120,10 @@ int video_init(int headless, int fullscreen, int scale)
         printf("render: %s%s\n", info.name, s_vsync ? " (vsync)" : "");
     }
 
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+    /* D2_FILTER=linear: suavizar al agrandar. En pantallas donde 800x600 no
+       entra un número entero de veces (la RG DS Plus, 1024x768: 1,28) los
+       píxeles quedan de anchos distintos con "nearest" */
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, getenv("D2_FILTER") ? getenv("D2_FILTER") : "nearest");
     SDL_RenderSetLogicalSize(s_ren, SCREEN_W, SCREEN_H);
     if (s_hide_cursor)
         hide_cursor();
