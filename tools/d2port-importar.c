@@ -244,10 +244,16 @@ static int load_list(const char *file)
 
 /* ---- Dónde está cada cosa ---- */
 
+/* La carpeta del juego: la del Battle.net trae .build.info; la de Steam (la Infernal Edition, un CASC "estático",
+   que CascLib lee desde julio de 2026) trae data/.build.config y archivos data/NN-NNNNNNNN.data, sin .build.info */
 static int is_game_dir(const char *dir)
 {
-    char p[1024];
+    char p[1024], d[1024];
     join(p, sizeof p, dir, ".build.info");
+    if (exists(p))
+        return 1;
+    join(d, sizeof d, dir, "data");
+    join(p, sizeof p, d, ".build.config");
     return exists(p);
 }
 
@@ -371,6 +377,7 @@ static int find_game(char *out, size_t cap)
         "%s/.local/share/Steam",
         "%s/.steam/steam",
         "%s/.var/app/com.valvesoftware.Steam/.local/share/Steam",
+        "%s/snap/steam/common/.local/share/Steam", /* el Steam de Ubuntu (snap) */
     };
     for (size_t i = 0; home && i < sizeof k_steams / sizeof k_steams[0]; i++) {
         char steam[512];
@@ -752,7 +759,8 @@ int main(int argc, char **argv)
         printf(T("Diablo II: Resurrected encontrado en: %s\n", "Found Diablo II: Resurrected in: %s\n"), game);
     while (!steam && !is_game_dir(game)) {
         if (game[0])
-            printf(T("No está el juego en \"%s\" (falta .build.info).\n", "The game is not in \"%s\" (no .build.info).\n"), game);
+            printf(T("No está el juego en \"%s\" (falta .build.info, o data/.build.config en la de Steam).\n",
+                     "The game is not in \"%s\" (no .build.info, or data/.build.config for Steam's).\n"), game);
         ask(T("Carpeta de Diablo II: Resurrected (podés arrastrarla acá): ",
               "Diablo II: Resurrected folder (you can drag it here): "),
             game, sizeof game);
